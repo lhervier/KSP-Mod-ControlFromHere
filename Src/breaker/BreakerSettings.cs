@@ -5,7 +5,7 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.breaker
 {
     /// <summary>
     /// The circuit breaker's global, persisted settings: whether it is enabled and the misalignment
-    /// threshold (in degrees). Stored in a small .cfg next to the mod DLL, so the choice survives scene
+    /// threshold (in degrees). Stored in PluginData/state.cfg next to the mod DLL, so the choice survives scene
     /// changes and sessions. The armed/tripped state is runtime-only and never persisted.
     /// </summary>
     public class BreakerSettings
@@ -26,13 +26,14 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.breaker
         public bool Enabled { get; set; } = true;
         public float Threshold { get; set; } = DefaultThreshold;
 
-        // The .cfg lives beside the compiled DLL, like KSP-Mod-DrawLayer's ConfigManager.
+        // In PluginData/ next to the DLL, like the other mods' state: GameDatabase skips that folder, so KSP never
+        // reads this file as a config.
         private static string ConfigFilePath
         {
             get
             {
                 string dllPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
-                return Path.Combine(Path.GetDirectoryName(dllPath), CONFIG_FILE);
+                return Path.Combine(Path.GetDirectoryName(dllPath), "PluginData", CONFIG_FILE);
             }
         }
 
@@ -74,6 +75,7 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.breaker
             ConfigNode general = root.AddNode(GENERAL_NODE);
             general.SetValue(KEY_ENABLED, Enabled, true);
             general.SetValue(KEY_THRESHOLD, Threshold, true);
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigFilePath));
             root.Save(ConfigFilePath);
             LOGGER.LogDebug("Saved settings: enabled=" + Enabled + ", threshold=" + Threshold + "°");
         }
