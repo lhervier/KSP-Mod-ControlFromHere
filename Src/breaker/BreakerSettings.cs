@@ -12,7 +12,8 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.breaker
     {
         private static readonly ModLogger LOGGER = new ModLogger("BreakerSettings");
 
-        private const string CONFIG_FILE = "circuit_breaker.cfg";
+        // The state the mod writes in game, never shipped: settings.cfg holds only settings edited by hand.
+        private const string CONFIG_FILE = "state.cfg";
         private const string GENERAL_NODE = "GENERAL";
         private const string KEY_ENABLED = "enabled";
         private const string KEY_THRESHOLD = "threshold";
