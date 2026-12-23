@@ -31,7 +31,10 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.ui.ugui.breaker
         private static string CheckGlyph => DefaultPalette.PickGlyph("✓", "√", "»");
 
         private bool _built;
-        private bool _subscribed;
+
+        // The breaker's event we are subscribed to, null until then. Kept rather than read again from
+        // ThrustBreaker.Instance, null once the breaker is destroyed, before us or not.
+        private EventVoid _breakerStateChanged;
 
         // Persistent elements updated by Refresh (never destroyed).
         private TextMeshProUGUI _bannerLabel;
@@ -69,21 +72,18 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.ui.ugui.breaker
 
         public void OnDestroy()
         {
-            if (_subscribed && ThrustBreaker.Instance != null)
-            {
-                ThrustBreaker.Instance.OnStateChanged.Remove(OnBreakerStateChanged);
-            }
-            _subscribed = false;
+            _breakerStateChanged?.Remove(OnBreakerStateChanged);
+            _breakerStateChanged = null;
         }
 
         private void Subscribe()
         {
-            if (_subscribed || ThrustBreaker.Instance == null)
+            if (_breakerStateChanged != null || ThrustBreaker.Instance == null)
             {
                 return;
             }
-            ThrustBreaker.Instance.OnStateChanged.Add(OnBreakerStateChanged);
-            _subscribed = true;
+            _breakerStateChanged = ThrustBreaker.Instance.OnStateChanged;
+            _breakerStateChanged.Add(OnBreakerStateChanged);
         }
 
         private void OnBreakerStateChanged() => Refresh();

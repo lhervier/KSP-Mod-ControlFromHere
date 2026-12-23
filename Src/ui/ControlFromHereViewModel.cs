@@ -31,8 +31,9 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.ui
         // Guards against stacking update coroutines when several events fire in the same frame.
         private bool _updateQueued;
 
-        // Whether we are subscribed to the breaker (its instance may not exist yet at our Start).
-        private bool _breakerSubscribed;
+        // The breaker's event we are subscribed to; null until then (its instance may not exist yet at our Start).
+        // Kept rather than read again from ThrustBreaker.Instance, null once the breaker is destroyed, before us or not.
+        private EventVoid _breakerStateChanged;
 
         // ======================================================
         // Displayed state
@@ -115,11 +116,8 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.ui
             GameEvents.onVesselChange.Remove(OnVesselChange);
             GameEvents.onVesselWasModified.Remove(OnVesselWasModified);
             GameEvents.onVesselReferenceTransformSwitch.Remove(OnReferenceTransformSwitch);
-            if (_breakerSubscribed && ThrustBreaker.Instance != null)
-            {
-                ThrustBreaker.Instance.OnStateChanged.Remove(OnBreakerStateChanged);
-            }
-            _breakerSubscribed = false;
+            _breakerStateChanged?.Remove(OnBreakerStateChanged);
+            _breakerStateChanged = null;
         }
 
         // ======================================================
@@ -219,10 +217,10 @@ namespace com.github.lhervier.ksp.mod.controlfromhere.ui
             {
                 yield return null;
             }
-            if (!_breakerSubscribed)
+            if (_breakerStateChanged == null)
             {
-                ThrustBreaker.Instance.OnStateChanged.Add(OnBreakerStateChanged);
-                _breakerSubscribed = true;
+                _breakerStateChanged = ThrustBreaker.Instance.OnStateChanged;
+                _breakerStateChanged.Add(OnBreakerStateChanged);
             }
         }
 
